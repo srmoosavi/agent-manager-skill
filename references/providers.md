@@ -23,4 +23,17 @@ The CLIs are found on PATH.
 - **gemini:** GEMINI_API_KEY. The personal Google sign-in no longer works for this CLI.
 - **copilot:** GitHub Copilot subscription. `--model auto`, or a model id from `/model`.
 
-Model names change. If a call fails with "model not found", list the provider's models (`GET <base_url>/models`) and update the config.
+Model names in this table are examples and change often. If a call fails with "model not found", list the provider's models (`GET <base_url>/models`) and update the config.
+
+Any other OpenAI-compatible server (vLLM, llama.cpp server, LiteLLM proxy, a company gateway) can be added the same way, for example:
+
+```json
+{
+  "providers": {
+    "mygateway": {"base_url": "https://llm.example.com/v1", "key_env": "MYGATEWAY_KEY", "default": "some-model"},
+    "vllm": {"base_url": "http://127.0.0.1:8000/v1", "key_env": [], "local": true}
+  }
+}
+```
+
+Then use `api:mygateway` or `local:vllm` as the worker id. Mark a provider `"local": true` only when it runs on this machine or a network you trust, since local workers skip the privacy gate.

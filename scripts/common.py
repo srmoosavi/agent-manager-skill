@@ -104,15 +104,42 @@ SECRET_PATTERNS = [
     ("JWT", re.compile(r"\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}")),
     ("password literal", re.compile(
         r"(?i)\b(pass(word)?|passwd|secret|api[_-]?key|token|admin_passwd)\b['\"]?\s*[:=]\s*['\"][^\s'\"]{8,}['\"]")),
+    ("Stripe key", re.compile(r"\b[rs]k_(live|test)_[A-Za-z0-9]{10,}")),
+    ("GitLab token", re.compile(r"\bglpat-[A-Za-z0-9_\-]{20,}")),
+    ("Hugging Face token", re.compile(r"\bhf_[A-Za-z0-9]{30,}")),
+    ("npm token", re.compile(r"\bnpm_[A-Za-z0-9]{36}\b")),
+    ("Azure account key", re.compile(r"AccountKey=[A-Za-z0-9+/]{40,}={0,2}")),
+    ("URL with credentials", re.compile(
+        r"(?i)\b[a-z][a-z0-9+.\-]*://[^\s:/@<>${}'\"]+:"
+        r"(?!(?:pass(?:word)?|pwd|secret|changeme|x{3,}|\*+|\.{3,})@)[^\s:/@<>${}'\"]{3,}@[^\s/]+")),
     ("env secret", re.compile(r"^\s*(export\s+)?[A-Z0-9_]*(PASS|PASSWORD|SECRET|TOKEN|API_KEY|PRIVATE)[A-Z0-9_]*\s*=\s*[^\s$]{8,}")),
 ]
-SECRET_FILES = re.compile(r"(?i)(^|[\\/])(\.env(\..*)?|.*\.pem|.*\.key|id_rsa.*|.*\.p12|.*\.pfx|odoo\.conf|keys\.env)$")
+SECRET_FILES = re.compile(
+    r"(?i)(^|[\\/])(\.env(\..*)?|.*\.pem|.*\.key|id_rsa.*|id_ed25519.*|.*\.p12|.*\.pfx|keys\.env|\.npmrc|\.pypirc"
+    r"|credentials\.json|.*\.kdbx|secrets\.(json|ya?ml|toml)|\.netrc)$")
 
 
-def scan_secrets(name, text):
+def extra_secret_files(cfg=None):
+    """Compiled regexes from config.json key "secret_files" (invalid ones are ignored)."""
+    try:
+        cfg = cfg if cfg is not None else load_config()
+    except (OSError, ValueError):
+        return []
+    out = []
+    for rx in cfg.get("secret_files") or []:
+        try:
+            out.append(re.compile(rx))
+        except re.error:
+            pass
+    return out
+
+
+def scan_secrets(name, text, extra_files=None):
     """List of (name, line number, kind) for likely secrets; the values themselves are not returned."""
     hits = []
-    if SECRET_FILES.search(name):
+    if extra_files is None:
+        extra_files = extra_secret_files()
+    if SECRET_FILES.search(name) or any(rx.search(name) for rx in extra_files):
         hits.append((name, 0, "secret file type"))
     for no, line in enumerate(text.splitlines(), 1):
         for kind, rx in SECRET_PATTERNS:
