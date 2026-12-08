@@ -57,7 +57,7 @@ git clone https://github.com/srmoosavi/agent-manager-skill .claude/skills/agent-
 
 Other agents that read `SKILL.md` skills (the open Agent Skills format) can use the same folder. Put it wherever that agent looks for skills.
 
-Requirements: Python 3.9+ for the scripts. You also need whichever workers you want to use. None of them is required, because Claude subagents work with no setup.
+Requirements: Python 3.10+ for the scripts. You also need whichever workers you want to use. None of them is required, because Claude subagents work with no setup.
 
 ### Make it the default (optional)
 

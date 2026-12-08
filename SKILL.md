@@ -113,7 +113,7 @@ For each finished package:
 
 Integrate the accepted packages and run the project's full checks once. Then report to the user in their language: what was done, and anything that still needs their decision. Only if they want it: which workers did what, and the approximate token or cost split from `delegate.py ledger`.
 
-## Scripts (stdlib Python 3.9+, no dependencies)
+## Scripts (stdlib Python 3.10+, no dependencies)
 
 ```
 python <skill-dir>/scripts/discover.py [--ping] [--json]      # find workers -> ~/.agent-manager/workers.json
